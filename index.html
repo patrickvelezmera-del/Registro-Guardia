@@ -6,7 +6,22 @@
     <title>Formulario de Guardia - Final</title>
     <link rel="stylesheet" href="formulario2.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-   
+    <style>
+        /* Estilos adicionales para la validación visual */
+        input:invalid, select:invalid {
+            border-left: 5px solid #e74c3c;
+        }
+        input:valid, select:valid {
+            border-left: 5px solid #27ae60;
+        }
+        .btn-primary {
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: scale(1.02);
+        }
+    </style>
 </head>
 <body class="body">
 
@@ -21,72 +36,57 @@
             </div>
             <div class="grid">
                 <div class="field">
-                   <label for="nombre">Nombre *</label>
-                   <input type="text" id="nombre" placeholder="Nombre" required>
+                   <label for="nombre">Nombre y Grado del que reporta *</label>
+                   <input type="text" id="nombre" placeholder="Nombre y Grado" required>
                 </div>
 
                 <div class="field">
-                    <label for="apellido">Apellido *</label>
+                    <label for="apellido">Apellido del que reporta *</label>
                     <input type="text" id="apellido" placeholder="Apellidos" required>
                 </div>
 
-                <div class="field">
-                    <label for="novedadesEntrega">Novedades de entrega-guardia</label>
+                <div class="field full">
+                    <label for="novedadesEntrega">Novedades del que reporta</label>
                     <input type="text" id="novedadesEntrega" placeholder="Ej. Sin novedades...">
                 </div>
-
+                
                 <div class="field">
-                    <label for="novedadesSaliente">Novedades de saliente-guardia</label>
-                    <input type="text" id="novedadesSaliente" placeholder="Ej. Turno tranquilo...">
-                </div>
-
-                <div class="field full">
-                    <label class="small">Documentos (se guardan los nombres de archivo)</label>
-                </div>
-
-                <div class="field">
-                   <label for="docID">Documento guardia *</label>
-                   <input type="file" id="docID" accept="image/*,application/pdf" required>
-                </div>
-
-                <div class="field">
-                    <label for="Grado">Grado *</label>
-                    <input type="text" id="Grado" placeholder="Ej. Sargento" required>
-                </div>
-
-                <div class="field">
-                  <label for="tipoID">Tipo de identificación *</label>
+                  <label for="tipoID">Estación Repetidora *</label>
                   <select id="tipoID" required>
                     <option value="">Seleccione...</option>
-                    <option value="Cedula">Cédula</option>
-                    <option value="Pasaporte">Pasaporte</option>
-                    <option value="RUC">RUC</option>
+                    <option value="CAE-GYE">CAE-GYE</option>
+                    <option value="CR-507">CR-507</option>
+                    <option value="CR-ANIMAS">CR-ANIMAS</option>
+                    <option value="CR-SALINAS">CR-SALINAS</option>
+                    <option value="CR-CABUYAS">CR-CABUYAS</option>
+                    <option value="CR-COROZO">CR-COROZO</option>
+                    <option value="CR-JABONILLO">CR-JABONILLO</option>
+                    <option value="CR-AZUCENA">CR-AZUCENA</option>
+                    <option value="CR-CARSHAO">CR-CARSHAO</option>
+                    <option value="CR-507-BUERAN">CR-507-BUERAN</option>
+                    <option value="CR-BALAO CH">CR-BALAO CH</option>
+                    <option value="CRS-REGIONAL">CRS-REGIONAL</option>
+                    <option value="CRS-LITORAL">CRS-LITORAL</option>
+                    <option value="CRS ROCA">CRS ROCA</option>
+                    <option value="SECC-CONECT">SECC-CONECT</option>
+                    <option value="SECC-SERVICIOS">SECC-SERVICIOS</option>
+                    <option value="SECC-APOYO">SECC-APOYO</option>
                   </select>
                 </div>
 
                 <div class="field">
-                  <label for="identificacion">Número de identificación *</label>
-                  <input type="text" id="identificacion" placeholder="Ej. 0102030405" required>
+                  <label for="Numero">No. Celular del que reporta *</label>
+                  <input type="tel" id="Numero" placeholder="Ej. 09XXXXXXXX" required>
                 </div>
 
                 <div class="field">
-                    <label for="Horaentrega">Hora entrega-guardia *</label>
-                    <input type="time" id="Horaentrega" required>
-                </div>
-
-                <div class="field">
-                    <label for="Horasaliente">Hora saliente-guardia *</label>
-                    <input type="time" id="Horasaliente" required>
-                </div>
-
-                <div class="field full">
-                    <label for="correo">Correo electrónico *</label>
-                    <input type="email" id="correo" placeholder="correo@ejemplo.com" required>
+                   <label for="fechaRegistro">Fecha de Reporte *</label>
+                   <input type="date" id="fechaRegistro" name="fechaRegistro" required>
                 </div>
             </div>
 
             <div class="actions" style="margin-top: 20px; display: flex; gap: 10px;">
-                <button class="btn-primary" type="submit">Agregar registro</button>
+                <button class="btn-primary" type="submit" id="btnGuardar">Agregar registro</button>
                 <button class="btn-ghost" type="button" onclick="limpiarFormulario()">Limpiar Formulario</button>
             </div>
         </form>
@@ -100,13 +100,13 @@
             <table id="tablaRegistros">
                 <thead>
                     <tr>
-                        <th>Nombre</th>
+                        <th>Nombre y Grado</th>
                         <th>Apellido</th>
-                        <th>ID</th>
-                        <th>Grado</th>
-                        <th>Nov. Saliente</th>
-                        <th>Nov. Entrante</th>
-                        <th>Acciones</th>
+                        <th>Celular</th>
+                        <th>Novedades</th>
+                        <th>Estación</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -121,26 +121,28 @@
 </div>
 
 <script>
-// --- 1. CARGA DE DATOS (PERSISTENCIA) ---
-// Intentamos leer del almacenamiento local, si no hay nada, empezamos con lista vacía
 let registros = JSON.parse(localStorage.getItem("datosGuardia")) || [];
 
-// Al cargar la página por primera vez, dibujamos lo que haya en memoria
-document.addEventListener("DOMContentLoaded", actualizarTabla);
+document.addEventListener("DOMContentLoaded", () => {
+    actualizarTabla();
+    establecerFechaActual();
+});
+
+function establecerFechaActual() {
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById("fechaRegistro").value = hoy;
+}
 
 function limpiarFormulario(){
     document.getElementById("formCliente").reset();
+    establecerFechaActual();
 }
 
 function validarFormulario(){
-    const tipoID = document.getElementById("tipoID").value;
-    const identificacion = document.getElementById("identificacion").value.trim();
-
-    if (tipoID === "Cedula") {
-        if (!/^\d{10}$/.test(identificacion)){
-            alert("La Cédula debe tener exactamente 10 dígitos numéricos.");
-            return false;
-        }
+    const celular = document.getElementById("Numero").value.trim();
+    if (!/^\d+$/.test(celular)) {
+        alert("El número de celular debe contener solo números.");
+        return false;
     }
     return true;
 }
@@ -148,32 +150,21 @@ function validarFormulario(){
 function agregarRegistro(){
     if (!validarFormulario()) return;
 
-    const docIDInput = document.getElementById("docID");
-    const nombreArchivoID = docIDInput.files.length > 0 ? docIDInput.files[0].name : "Sin archivo";
-    
     const reg = {
         nombre: document.getElementById("nombre").value.trim(),
         apellido: document.getElementById("apellido").value.trim(),
-        tipoID: document.getElementById("tipoID").value,
-        identificacion: document.getElementById("identificacion").value.trim(),
-        grado: document.getElementById("Grado").value.trim(),
-        horaEntrega: document.getElementById("Horaentrega").value,
-        horaSalida: document.getElementById("Horasaliente").value,
-        novEntrega: document.getElementById("novedadesEntrega").value || "Sin novedades",
-        novSaliente: document.getElementById("novedadesSaliente").value || "Sin novedades",
-        archivo: nombreArchivoID,
-        fechaRegistro: new Date().toLocaleString()
+        novedades: document.getElementById("novedadesEntrega").value || "Sin novedades",
+        estacion: document.getElementById("tipoID").value,
+        celular: document.getElementById("Numero").value.trim(),
+        fechaManual: document.getElementById("fechaRegistro").value,
+        fechaSistema: new Date().toLocaleString()
     };
 
-    // Agregar al array
     registros.push(reg);
-    
-    // GUARDAR EN LOCALSTORAGE
     guardarEnNavegador();
-    
     actualizarTabla();
     limpiarFormulario();
-    alert("✅ Registro guardado localmente.");
+    alert("✅ Registro guardado con éxito.");
 }
 
 function actualizarTabla(){
@@ -187,21 +178,21 @@ function actualizarTabla(){
         tr.innerHTML = `
             <td>${r.nombre}</td>
             <td>${r.apellido}</td>
-            <td>${r.identificacion}</td>
-            <td>${r.grado}</td>
-            <td>${r.novSaliente}</td>
-            <td>${r.novEntrega}</td>
-            <td><button onclick="eliminarRegistro(${index})" class="btn-danger" style="padding:5px 10px; font-size:12px;">Eliminar</button></td>
+            <td>${r.celular}</td>
+            <td>${r.novedades}</td>
+            <td>${r.estacion}</td>
+            <td>${r.fechaManual}</td>
+            <td><button onclick="eliminarRegistro(${index})" class="btn-danger" style="padding:5px 10px; font-size:12px;">Borrar</button></td>
         `;
         tbody.appendChild(tr);
     });
     
-    const contadorTexto = registros.length === 0 ? "No hay registros aún" : `${registros.length} registro(s) guardados en este navegador`;
+    const contadorTexto = registros.length === 0 ? "No hay registros aún" : `${registros.length} registro(s) guardados`;
     document.getElementById("contador").textContent = contadorTexto;
 }
 
 function eliminarRegistro(i){
-    if (confirm("¿Eliminar este registro específico?")) {
+    if (confirm("¿Eliminar este registro?")) {
         registros.splice(i, 1);
         guardarEnNavegador();
         actualizarTabla();
@@ -209,7 +200,7 @@ function eliminarRegistro(i){
 }
 
 function borrarTodosLosRegistros() {
-    if (confirm("⚠️ ¿Estás seguro? Se borrarán TODOS los datos guardados en este navegador.")) {
+    if (confirm("⚠️ ¿Eliminar TODA la base de datos local?")) {
         registros = [];
         localStorage.removeItem("datosGuardia");
         actualizarTabla();
@@ -224,15 +215,14 @@ function descargarExcel(){
     if (registros.length === 0) return alert("No hay datos para exportar.");
     
     const wb = XLSX.utils.book_new();
-    // Convertimos el array de objetos a una hoja de Excel
+    // Convertir a formato de tabla para Excel
     const ws = XLSX.utils.json_to_sheet(registros);
-    XLSX.utils.book_append_sheet(wb, ws, "Reporte Guardias");
+    XLSX.utils.book_append_sheet(wb, ws, "Reporte_Guardias");
     
-    // Descarga el archivo con la fecha actual
     const fecha = new Date().toISOString().slice(0,10);
     XLSX.writeFile(wb, `Reporte_Guardia_${fecha}.xlsx`);
 }
 </script>
-
 </body>
 </html>
+
