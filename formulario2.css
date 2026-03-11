@@ -1,0 +1,127 @@
+root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-overlay: rgba(255, 255, 255, 0.92); /* Más opaco para leer mejor sobre el logo */
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+
+  body {
+      margin: 0;
+      padding: 20px;
+      font-family: sans-serif;
+      background-color: #f0f0f0; /* Color de fondo para los espacios vacíos */
+      background-image: url('logo.jpg'); 
+      background-size: 65%; /* Ocupará solo el 50% del ancho de la pantalla */
+      background-repeat: no-repeat;
+      background-position: center top; /* Centrada arriba */
+      background-attachment: fixed;
+  }
+  
+  /* Esto ayuda a que el formulario resalte sobre el fondo */
+  .wrap {
+      max-width: 600px; /* El formulario será más angosto */
+      margin: 50px auto; 
+  }
+
+
+
+/* Contenedor principal: Ahora en una sola columna */
+.wrap {
+    display: flex;
+    flex-direction: column; /* Esto pone uno debajo del otro */
+    gap: 30px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Diseño del formulario interno */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Crea dos columnas del mismo tamaño */
+    gap: 20px; /* Espacio entre los campos */
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+}
+
+/* Esta clase hace que un elemento ocupe las dos columnas si lo deseas */
+.field.full {
+    grid-column: 1 / -1;
+    margin-top: 15px;
+}
+
+/* Ajuste para que los inputs ocupen todo el ancho de su columna */
+input, select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #000000;
+}
+
+/* Ajuste para que los botones no ocupen todo el ancho si prefieres el estilo de la foto */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.btn-primary { 
+    background: var(--primary); 
+    color: white; 
+    padding: 15px 40px;
+    font-size: 16px;
+}
+
+.btn-ghost { 
+    background: #dfe7ef; 
+    color: #2d3748;
+    padding: 15px 40px;
+}
+
+/* Tabla debajo */
+.table-wrap {
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #1e293b;
+    color: rgb(254, 254, 254);
+    padding: 5px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+    
+        /* Un poco de estilo extra para que se vea ordenado */
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .field { display: flex; flex-direction: column; margin-bottom: 10px; }
+        .full { grid-column: span 2; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-ghost { background: #6b7280; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #100404; padding: 10px; text-align: left; }
+        th { background: #000000; }

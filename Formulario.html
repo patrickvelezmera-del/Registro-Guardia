@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Formulario de Guardia - Final</title>
+    <link rel="stylesheet" href="formulario2.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+   
+</head>
+<body class="body">
+
+<div class="wrap">
+    <div class="card">
+        <h1>Registro de Guardia</h1>
+        <h2>Formulario de Control</h2>
+
+        <form id="formCliente" onsubmit="event.preventDefault(); agregarRegistro();">
+            <div class="field full">
+                <label class="small">Datos personales y contacto</label>
+            </div>
+            <div class="grid">
+                <div class="field">
+                   <label for="nombre">Nombre *</label>
+                   <input type="text" id="nombre" placeholder="Nombre" required>
+                </div>
+
+                <div class="field">
+                    <label for="apellido">Apellido *</label>
+                    <input type="text" id="apellido" placeholder="Apellidos" required>
+                </div>
+
+                <div class="field">
+                    <label for="novedadesEntrega">Novedades de entrega-guardia</label>
+                    <input type="text" id="novedadesEntrega" placeholder="Ej. Sin novedades...">
+                </div>
+
+                <div class="field">
+                    <label for="novedadesSaliente">Novedades de saliente-guardia</label>
+                    <input type="text" id="novedadesSaliente" placeholder="Ej. Turno tranquilo...">
+                </div>
+
+                <div class="field full">
+                    <label class="small">Documentos (se guardan los nombres de archivo)</label>
+                </div>
+
+                <div class="field">
+                   <label for="docID">Documento guardia *</label>
+                   <input type="file" id="docID" accept="image/*,application/pdf" required>
+                </div>
+
+                <div class="field">
+                    <label for="Grado">Grado *</label>
+                    <input type="text" id="Grado" placeholder="Ej. Sargento" required>
+                </div>
+
+                <div class="field">
+                  <label for="tipoID">Tipo de identificación *</label>
+                  <select id="tipoID" required>
+                    <option value="">Seleccione...</option>
+                    <option value="Cedula">Cédula</option>
+                    <option value="Pasaporte">Pasaporte</option>
+                    <option value="RUC">RUC</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="identificacion">Número de identificación *</label>
+                  <input type="text" id="identificacion" placeholder="Ej. 0102030405" required>
+                </div>
+
+                <div class="field">
+                    <label for="Horaentrega">Hora entrega-guardia *</label>
+                    <input type="time" id="Horaentrega" required>
+                </div>
+
+                <div class="field">
+                    <label for="Horasaliente">Hora saliente-guardia *</label>
+                    <input type="time" id="Horasaliente" required>
+                </div>
+
+                <div class="field full">
+                    <label for="correo">Correo electrónico *</label>
+                    <input type="email" id="correo" placeholder="correo@ejemplo.com" required>
+                </div>
+            </div>
+
+            <div class="actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="btn-primary" type="submit">Agregar registro</button>
+                <button class="btn-ghost" type="button" onclick="limpiarFormulario()">Limpiar Formulario</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h1>Registros en Memoria</h1>
+        <h2 id="contador" class="small">No hay registros aún</h2>
+
+        <div style="overflow-x:auto;">
+            <table id="tablaRegistros">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>ID</th>
+                        <th>Grado</th>
+                        <th>Nov. Saliente</th>
+                        <th>Nov. Entrante</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:20px; display:flex; gap:10px;">
+            <button class="btn-success" onclick="descargarExcel()">Descargar Excel</button>
+            <button class="btn-danger" onclick="borrarTodosLosRegistros()">Borrar base de datos</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- 1. CARGA DE DATOS (PERSISTENCIA) ---
+// Intentamos leer del almacenamiento local, si no hay nada, empezamos con lista vacía
+let registros = JSON.parse(localStorage.getItem("datosGuardia")) || [];
+
+// Al cargar la página por primera vez, dibujamos lo que haya en memoria
+document.addEventListener("DOMContentLoaded", actualizarTabla);
+
+function limpiarFormulario(){
+    document.getElementById("formCliente").reset();
+}
+
+function validarFormulario(){
+    const tipoID = document.getElementById("tipoID").value;
+    const identificacion = document.getElementById("identificacion").value.trim();
+
+    if (tipoID === "Cedula") {
+        if (!/^\d{10}$/.test(identificacion)){
+            alert("La Cédula debe tener exactamente 10 dígitos numéricos.");
+            return false;
+        }
+    }
+    return true;
+}
+
+function agregarRegistro(){
+    if (!validarFormulario()) return;
+
+    const docIDInput = document.getElementById("docID");
+    const nombreArchivoID = docIDInput.files.length > 0 ? docIDInput.files[0].name : "Sin archivo";
+    
+    const reg = {
+        nombre: document.getElementById("nombre").value.trim(),
+        apellido: document.getElementById("apellido").value.trim(),
+        tipoID: document.getElementById("tipoID").value,
+        identificacion: document.getElementById("identificacion").value.trim(),
+        grado: document.getElementById("Grado").value.trim(),
+        horaEntrega: document.getElementById("Horaentrega").value,
+        horaSalida: document.getElementById("Horasaliente").value,
+        novEntrega: document.getElementById("novedadesEntrega").value || "Sin novedades",
+        novSaliente: document.getElementById("novedadesSaliente").value || "Sin novedades",
+        archivo: nombreArchivoID,
+        fechaRegistro: new Date().toLocaleString()
+    };
+
+    // Agregar al array
+    registros.push(reg);
+    
+    // GUARDAR EN LOCALSTORAGE
+    guardarEnNavegador();
+    
+    actualizarTabla();
+    limpiarFormulario();
+    alert("✅ Registro guardado localmente.");
+}
+
+function actualizarTabla(){
+    const tbody = document.querySelector("#tablaRegistros tbody");
+    if(!tbody) return;
+    
+    tbody.innerHTML = ""; 
+    
+    registros.forEach((r, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${r.nombre}</td>
+            <td>${r.apellido}</td>
+            <td>${r.identificacion}</td>
+            <td>${r.grado}</td>
+            <td>${r.novSaliente}</td>
+            <td>${r.novEntrega}</td>
+            <td><button onclick="eliminarRegistro(${index})" class="btn-danger" style="padding:5px 10px; font-size:12px;">Eliminar</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    const contadorTexto = registros.length === 0 ? "No hay registros aún" : `${registros.length} registro(s) guardados en este navegador`;
+    document.getElementById("contador").textContent = contadorTexto;
+}
+
+function eliminarRegistro(i){
+    if (confirm("¿Eliminar este registro específico?")) {
+        registros.splice(i, 1);
+        guardarEnNavegador();
+        actualizarTabla();
+    }
+}
+
+function borrarTodosLosRegistros() {
+    if (confirm("⚠️ ¿Estás seguro? Se borrarán TODOS los datos guardados en este navegador.")) {
+        registros = [];
+        localStorage.removeItem("datosGuardia");
+        actualizarTabla();
+    }
+}
+
+function guardarEnNavegador() {
+    localStorage.setItem("datosGuardia", JSON.stringify(registros));
+}
+
+function descargarExcel(){
+    if (registros.length === 0) return alert("No hay datos para exportar.");
+    
+    const wb = XLSX.utils.book_new();
+    // Convertimos el array de objetos a una hoja de Excel
+    const ws = XLSX.utils.json_to_sheet(registros);
+    XLSX.utils.book_append_sheet(wb, ws, "Reporte Guardias");
+    
+    // Descarga el archivo con la fecha actual
+    const fecha = new Date().toISOString().slice(0,10);
+    XLSX.writeFile(wb, `Reporte_Guardia_${fecha}.xlsx`);
+}
+</script>
+
+</body>
+</html>
