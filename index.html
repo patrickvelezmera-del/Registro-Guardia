@@ -35,11 +35,10 @@
                 <label class="small">Datos personales y contacto</label>
             </div>
             <div class="grid">
-                <div class="field">
-                   <label for="nombre">Nombre y Grado del que reporta *</label>
-                   <input type="text" id="nombre" placeholder="Nombre y Grado" required>
-                </div>
-
+            <div class="field">
+                <label for="nombreReporta">Nombre y Grado del que reporta *</label>
+                <input type="text" id="nombreReporta" placeholder="Nombre y Grado" required>
+            </div>
                 <div class="field">
                     <label for="apellido">Apellido del que reporta *</label>
                     <input type="text" id="apellido" placeholder="Apellidos" required>
@@ -49,7 +48,7 @@
                     <label for="novedadesEntrega">Novedades del que reporta</label>
                     <input type="text" id="novedadesEntrega" placeholder="Ej. Sin novedades...">
                 </div>
-                
+                 
                 <div class="field">
                   <label for="tipoID">Estación Repetidora *</label>
                   <select id="tipoID" required>
@@ -63,7 +62,7 @@
                     <option value="CR-JABONILLO">CR-JABONILLO</option>
                     <option value="CR-AZUCENA">CR-AZUCENA</option>
                     <option value="CR-CARSHAO">CR-CARSHAO</option>
-                    <option value="CR-507-BUERAN">CR-507-BUERAN</option>
+                    <option value="CR-507-BUERAN">CR-BUERAN</option>
                     <option value="CR-BALAO CH">CR-BALAO CH</option>
                     <option value="CRS-REGIONAL">CRS-REGIONAL</option>
                     <option value="CRS-LITORAL">CRS-LITORAL</option>
@@ -83,7 +82,10 @@
                    <label for="fechaRegistro">Fecha de Reporte *</label>
                    <input type="date" id="fechaRegistro" name="fechaRegistro" required>
                 </div>
-            </div>
+                <div class="field">
+                    <label for="nombreRecibe">Nombre y Grado del que recibe*</label>
+                    <input type="text" id="nombreRecibe" placeholder="Nombre y Grado" required>
+                </div>
 
             <div class="actions" style="margin-top: 20px; display: flex; gap: 10px;">
                 <button class="btn-primary" type="submit" id="btnGuardar">Agregar registro</button>
@@ -91,22 +93,24 @@
             </div>
         </form>
     </div>
-
+         
     <div class="card">
+        
         <h1>Registros en Memoria</h1>
         <h2 id="contador" class="small">No hay registros aún</h2>
 
         <div style="overflow-x:auto;">
             <table id="tablaRegistros">
                 <thead>
-                    <tr>
-                        <th>Nombre y Grado</th>
-                        <th>Apellido</th>
-                        <th>Celular</th>
-                        <th>Novedades</th>
-                        <th>Estación</th>
-                        <th>Fecha</th>
-                        <th>Acción</th>
+                      <tr>
+                    <th>Nombre Reporte</th>
+                    <th>Apellido</th>
+                    <th>Celular</th>
+                    <th>Novedades</th>
+                    <th>Estación</th>
+                    <th>Fecha</th>
+                    <th>Nombre Recibe</th> 
+                    <th>Acción</th>        
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -127,17 +131,17 @@ document.addEventListener("DOMContentLoaded", () => {
     actualizarTabla();
     establecerFechaActual();
 });
-
+     //En el excel se guarde la fecha automaticamente
 function establecerFechaActual() {
     const hoy = new Date().toISOString().split('T')[0];
     document.getElementById("fechaRegistro").value = hoy;
 }
-
+       //Que se limpie el formulario
 function limpiarFormulario(){
     document.getElementById("formCliente").reset();
     establecerFechaActual();
 }
-
+       //Validacion del Formulario
 function validarFormulario(){
     const celular = document.getElementById("Numero").value.trim();
     if (!/^\d+$/.test(celular)) {
@@ -146,27 +150,29 @@ function validarFormulario(){
     }
     return true;
 }
-
+      //Validacion de que se agrege 
 function agregarRegistro(){
     if (!validarFormulario()) return;
 
     const reg = {
-        nombre: document.getElementById("nombre").value.trim(),
+        // Actualizado con los nuevos IDs
+        quienReporta: document.getElementById("nombreReporta").value.trim(),
         apellido: document.getElementById("apellido").value.trim(),
         novedades: document.getElementById("novedadesEntrega").value || "Sin novedades",
         estacion: document.getElementById("tipoID").value,
         celular: document.getElementById("Numero").value.trim(),
         fechaManual: document.getElementById("fechaRegistro").value,
+        quienRecibe: document.getElementById("nombreRecibe").value.trim(),
         fechaSistema: new Date().toLocaleString()
     };
-
+     
     registros.push(reg);
     guardarEnNavegador();
     actualizarTabla();
     limpiarFormulario();
     alert("✅ Registro guardado con éxito.");
 }
-
+          //Tabla del excel
 function actualizarTabla(){
     const tbody = document.querySelector("#tablaRegistros tbody");
     if(!tbody) return;
@@ -176,13 +182,13 @@ function actualizarTabla(){
     registros.forEach((r, index) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-            <td>${r.nombre}</td>
+            <td>${r.quienReporta}</td>
             <td>${r.apellido}</td>
             <td>${r.celular}</td>
             <td>${r.novedades}</td>
             <td>${r.estacion}</td>
             <td>${r.fechaManual}</td>
-            <td><button onclick="eliminarRegistro(${index})" class="btn-danger" style="padding:5px 10px; font-size:12px;">Borrar</button></td>
+            <td>${r.quienRecibe}</td> <td><button onclick="eliminarRegistro(${index})" class="btn-danger" style="padding:5px 10px; font-size:12px; cursor:pointer;">Borrar</button></td>
         `;
         tbody.appendChild(tr);
     });
@@ -190,7 +196,7 @@ function actualizarTabla(){
     const contadorTexto = registros.length === 0 ? "No hay registros aún" : `${registros.length} registro(s) guardados`;
     document.getElementById("contador").textContent = contadorTexto;
 }
-
+    //Eliminar el Registro individualmete
 function eliminarRegistro(i){
     if (confirm("¿Eliminar este registro?")) {
         registros.splice(i, 1);
@@ -198,7 +204,7 @@ function eliminarRegistro(i){
         actualizarTabla();
     }
 }
-
+    //Eliminar todo el Registro 
 function borrarTodosLosRegistros() {
     if (confirm("⚠️ ¿Eliminar TODA la base de datos local?")) {
         registros = [];
@@ -206,11 +212,11 @@ function borrarTodosLosRegistros() {
         actualizarTabla();
     }
 }
-
+     //Que se guarde en el navegador automaticamente
 function guardarEnNavegador() {
     localStorage.setItem("datosGuardia", JSON.stringify(registros));
 }
-
+      //Que se guarde todo en el excel
 function descargarExcel(){
     if (registros.length === 0) return alert("No hay datos para exportar.");
     
@@ -225,4 +231,5 @@ function descargarExcel(){
 </script>
 </body>
 </html>
+
 
